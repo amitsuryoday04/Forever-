@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunflower bouquet in words</title>
+<meta name="claude:search" content="An animated sunflower bouquet built from tiny letters and words, with a flying butterfly and a scrolling code panel. Tap the bouquet to replay the bloom. Black background, 3D particle text art.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:#000;color:#aaa;font:11px/1.35 ui-monospace,Menlo,monospace;display:flex;flex-direction:column;overflow:hidden}
+canvas{flex:62;min-height:0;width:100%;cursor:pointer}
+footer{flex:38;min-height:0;display:flex;flex-direction:column;padding:0 16px}
+b{color:#ffdd33;font-size:24px;font-weight:700;padding:8px 0;text-align:center;flex:none}
+pre{margin:0;flex:1;overflow:hidden;opacity:.7;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+</style>
+</head>
+<body>
+<canvas aria-label="Sunflower bouquet made of words. Tap to replay."></canvas>
+<footer><b id="name">I lovesss you Babu forever ❤️💫🤞🧿😻</b><pre></pre></footer>
+<script>
+const NAME = "I lovesss you Babu forever ❤️💫🤞🧿😻";
+document.getElementById('name').textContent = NAME;
+const cv = document.querySelector('canvas'), g = cv.getContext('2d');
+const R = (a,b) => a + Math.random()*(b-a), P = [], sprites = {};
+
+function sprite(ch, col) {
+  return sprites[ch+col] ||= (() => {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 24;
+    x.font = 'bold 22px monospace'; x.fillStyle = col;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(ch, 12, 12);
+    return c;
+  })();
+}
+function add(x,y,z,cols,t,word) {
+  const i = P.length;
+  P.push({x,y,z,t:t+R(0,.8),s:sprite(word[i%word.length], cols[Math.random()*cols.length|0])});
+}
+
+// paper wrap
+for (let i=0;i<2600;i++) {
+  const v = Math.random(), a = R(0,6.283);
+  const r = v<.35 ? 34-v*40 : 20+Math.pow((v-.35)/.65,1.3)*120;
+  const fold = 1 + .08*Math.sin(a*9);
+  add(Math.cos(a)*r*fold, -190+v*210, Math.sin(a)*r*.6*fold,
+      ['#9a8560','#b7a077','#6f5f43'], v*1.6, 'paperwrap');
+}
+// leaves
+for (let n=0;n<22;n++) {
+  const a = n/22*6.283, cx = Math.cos(a)*125, cy = 75+Math.sin(a)*95;
+  for (let i=0;i<70;i++) {
+    const u = R(-1,1), w = R(-1,1)*(1-u*u)*13;
+    add(cx+Math.cos(a)*u*34-Math.sin(a)*w, cy+Math.sin(a)*u*34+Math.cos(a)*w, R(-25,15),
+        ['#2f6b35','#4a8a45','#1f4d2a'], 2, 'leafflora');
+  }
+}
+// sunflowers
+[[0,85,65],[-75,130,30],[75,130,30],[0,162,15],[-98,62,25],[98,62,25],[-48,30,55],[48,30,55]]
+.forEach(([cx,cy,cz],n) => {
+  const s = n ? 40 : 54, t = 2.6+n*.45;
+  for (let i=0;i<230;i++) {            // seed centre
+    const r = Math.sqrt(i/230)*s*.42, a = i*2.39996;
+    add(cx+Math.cos(a)*r, cy+Math.sin(a)*r, cz+12-r*r/60,
+        ['#6b3510','#8a4a14','#4a2408'], t, 'seed');
+  }
+  for (let k=0;k<22;k++) for (let i=0;i<24;i++) { // petals
+    const u = i/24, a = k/22*6.283 + (k%2)*.05;
+    const w = R(-1,1)*Math.sin(u*3.14)*s*.11, r = s*(.42+u*.62);
+    add(cx+Math.cos(a)*r-Math.sin(a)*w, cy+Math.sin(a)*r+Math.cos(a)*w, cz+10-u*u*18,
+        ['#f2c714','#ffdd33','#c99a0c'], t+u*.5, 'sunflowergoldbloom');
+  }
+});
+// tiny white blossoms
+for (let i=0;i<350;i++) {
+  const a = R(0,6.283), r = R(95,148);
+  add(Math.cos(a)*r, 80+Math.sin(a)*r*.82, R(-10,30), ['#ddd','#aab'], 5.5, '*.');
+}
+// ribbon
+for (let i=0;i<900;i++) {
+  const u = R(0,6.283), side = i%2 ? 1 : -1, w = R(-4,4);
+  if (i<600) add(side*(1-Math.cos(u))*28, -100+Math.sin(u)*19+w, 45, ['#c98a1d','#e0a533'], 6.5, 'ribbon');
+  else { const v = u/6.283; add(side*(6+v*38)+w, -102-v*78, 45, ['#c98a1d','#a86f12'], 7, 'ribbon'); }
+}
+// butterfly
+const wings = [];
+for (let i=0;i<700;i++) {
+  const u = R(0,6.283), e = Math.sqrt(Math.random()), up = i%3 ? 1 : 0;
+  const x = (up?20:13) + Math.cos(u)*e*(up?19:12), y = (up?9:-13) + Math.sin(u)*e*(up?15:12);
+  wings.push({x:(i%2?1:-1)*x, y, s:sprite('wing'[i%4], e>.85?'#e8d44a':'#2fb8b0')});
+}
+const dust = Array.from({length:90}, () => ({x:Math.random(), y:Math.random(),
+  s:sprite(['gold','bloom','fly','.'][Math.random()*4|0][0], '#776a30')}));
+
+let start = performance.now(), W, H;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+cv.onclick = () => start = performance.now();
+function resize() {
+  const d = Math.min(devicePixelRatio,2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0);
+}
+addEventListener('resize', resize); resize();
+
+function frame(now) {
+  const T = still ? 20 : (now-start)/1000, k = Math.min(W/360, H/420);
+  g.clearRect(0,0,W,H);
+  g.globalAlpha = .5;
+  dust.forEach((d,i) => g.drawImage(d.s, d.x*W, (d.y*H + (still?0:now/90)*(i%3+1)/3)%H, 7, 7));
+  const a = still ? 0 : Math.sin(now/2200)*.45, C = Math.cos(a), S = Math.sin(a);
+  for (const p of P) {
+    const q = Math.min(1, Math.max(0, (T-p.t)/1.1));
+    if (!q) continue;
+    const e = 1-Math.pow(1-q,3);
+    const x = p.x*C + p.z*S, z = p.z*C - p.x*S, f = 700/(700-z)*k;
+    const size = 6*f;
+    g.globalAlpha = e*Math.min(1, .75+z/300);
+    g.drawImage(p.s, W/2+x*f*e - size/2, H*.5-(p.y-(1-e)*60)*f - size/2, size, size);
+  }
+  const t = still ? 2 : now/1000;
+  const bx = W/2 + Math.sin(t*.7)*130*k, by = H*.18 + Math.sin(t*1.4)*35*k;
+  const flap = .3 + .7*Math.abs(Math.cos(t*9));
+  g.globalAlpha = 1;
+  for (const w of wings) g.drawImage(w.s, bx+w.x*flap*k, by-w.y*k, 6*k, 6*k);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// apni bani hui soft music-box dhun
+let ac, timer, step = 0;
+const notes = [523,659,784,659, 440,523,659,523, 349,440,523,440, 392,494,587,494];
+function tone(f, len, vol) {
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+  o.type = 'sine'; o.frequency.value = f;
+  v.gain.setValueAtTime(.001, t);
+  v.gain.exponentialRampToValueAtTime(vol, t+.02);
+  v.gain.exponentialRampToValueAtTime(.001, t+len);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t+len);
+}
+// auto start; browser roke toh pehle touch par
+function startMusic() {
+  try { navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone silent mode
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+  if (timer) return;
+  const play = () => {
+    if (ac.state !== 'running') return;
+    if (step % 4 === 0) tone(notes[step % 16] / 4, 1.6, .12);
+    tone(notes[step++ % 16], 1.1, .4);
+  };
+  timer = setInterval(play, 380);
+}
+startMusic();
+['pointerdown','pointerup','touchend','click','keydown'].forEach(e => addEventListener(e, startMusic));
+
+// scrolling code panel: isi page ka code
+const pre = document.querySelector('pre');
+pre.textContent = document.scripts[0].textContent.trim();
+if (!still) setInterval(() => {
+  pre.scrollTop += 1;
+  if (pre.scrollTop + pre.clientHeight >= pre.scrollHeight-1) pre.scrollTop = 0;
+}, 60);
+</script>
+</body>
+</html>
